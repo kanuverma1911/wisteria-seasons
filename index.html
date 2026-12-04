@@ -146,7 +146,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:800/600;touch-action:ma
   <div class="side">
   <header class="top">
     <h1>Wisteria Seasons Loop</h1>
-    <p class="sub">A cozy timer on a window sill. Tap a die on the sill to turn the hourglass: pink 30 sec, green 1 min, orange 5 min, purple 10 min. Roll more dice to add their time, tap the last one again to pause, and double-tap it to stop.</p>
+    <p class="sub">A cozy timer on a window sill. Tap a die on the sill to add its time to the hourglass: pink 30 sec, green 1 min, orange 5 min, purple 10 min. Tap a die again to take its time off, and tap the hourglass to pause.</p>
   </header>
 
   <section class="panel" aria-label="Timer">
@@ -163,11 +163,12 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:800/600;touch-action:ma
       <button type="button" class="season" data-i="1" aria-pressed="false">Green die, 1 minute, summer</button>
       <button type="button" class="season" data-i="2" aria-pressed="false">Orange die, 5 minutes, autumn</button>
       <button type="button" class="season" data-i="3" aria-pressed="false">Purple die, 10 minutes, winter</button>
+      <button type="button" id="pausebtn">Pause or resume timer</button>
       <button type="button" id="stopbtn">Stop timer</button>
     </div>
   </section>
 
-  <p class="hint"><b>Things to try:</b> ring the wind bell, hover over or rub the pot, and see if you can get close to the ladybug or the butterfly. When time is up, the bell plays a little tune.</p>
+  <p class="hint"><b>Things to try:</b> ring the wind bell, touch or rub the pot, and see if you can get close to the ladybug or the butterfly. When time is up, the bell plays a little tune.</p>
   </div>
 </main>
 
@@ -492,7 +493,7 @@ function updateClock(now){
   if(txt!==clockTxt){clockEl.textContent=clockTxt=txt}
   if(state!==clockState){
     clockEl.dataset.state=clockState=state;
-    if(state==='idle'&&!/stopped/.test(tstat.textContent))tstat.textContent='Pick a die to start';
+    if(state==='idle'&&!/stopped|cleared/.test(tstat.textContent))tstat.textContent='Pick a die to start';
   }
 }
 function shownProg(now){
@@ -517,7 +518,24 @@ function addTime(i,now){
   if(timer.pausedAt==null){clearTimeout(timerTO);timerTO=setTimeout(finishTimer,timer.dur-(now-timer.start))}
   tstat.textContent='Added '+fmtLong(TIMES[i])+(timer.pausedAt!=null?' (paused)':'');
 }
-// tapping the last die again pauses the sand; tapping it once more lets it run on
+// tapping a die that is already in the timer takes off whatever of its time has not run yet;
+// sand of it that already fell stays in the bottom bulb
+function removeTime(i,now){
+  const e=elapsed(now),k=segs.findIndex(g=>g.i===i&&!g.off);if(k<0)return;
+  let st=0;for(let j=0;j<k;j++)st+=segs[j].ms;
+  const g=segs[k],used=clamp(e-st,0,g.ms),left=g.ms-used;
+  addFrom=shownProg(now);addAt=now;
+  segs=segs.slice();if(used>0)segs[k]={i,ms:used,off:true};else segs.splice(k,1);
+  timer.dur-=left;
+  if(timer.dur-e<=0){ // nothing left to run: the timer is cleared
+    timer=null;clearTimeout(timerTO);
+    if(!segs.length){segs=[{i,ms:1,off:true}];frozen=0}else frozen=1;
+    addAt=-1e9;tstat.textContent='Timer cleared';return;
+  }
+  if(timer.pausedAt==null){clearTimeout(timerTO);timerTO=setTimeout(finishTimer,timer.dur-(now-timer.start))}
+  tstat.textContent=left>0?'Took off '+fmtLong(g.ms):'That one had already run out';
+}
+// tapping the hourglass pauses the sand; tapping it once more lets it run on tapping it once more lets it run on
 function togglePause(now){
   if(!timer)return;
   if(timer.pausedAt==null){
@@ -545,7 +563,7 @@ function finishTimer(){
 }
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const fmtLong=ms=>ms>=60000?(ms/60000)+(ms===60000?' minute':' minutes'):(ms/1000)+' seconds';
-const inTimer=i=>timer&&segs.some(g=>g.i===i);
+const inTimer=i=>!!timer&&segs.some(g=>g.i===i&&!g.off);
 function hourglass(now){
   const cx=HG_X,base=527,H2=21,K=1.3;
   const fp=clamp((now-flipAt)/700),flipping=fp<1;
@@ -858,7 +876,8 @@ function ladyUpdate(){
   const sp=lady.spot,lay=h=>h.type==='cl'?'cl'+h.cid:h.type==='leaf'?'leaf'+h.li:'top';
   let x=wx,y=wy,ang=g.ang,mv=0;
   if(lady.mode==='flee'){
-    const d=Math.hypot(sp[0]-lady.from[0],sp[1]-lady.from[1]),q=clamp(el/clamp(d/260,.35,.9)),e=1-(1-q)*(1-q);
+    // it runs to a leaf or the pot (summer, autumn) 40% slower than to the flowers
+    const d=Math.hypot(sp[0]-lady.from[0],sp[1]-lady.from[1]),slow=lady.hide.type==='cl'?1:1/.6,q=clamp(el/(clamp(d/260,.35,.9)*slow)),e=1-(1-q)*(1-q);
     const dx=sp[0]-lady.from[0],dy=sp[1]-lady.from[1],n=Math.hypot(dx,dy)||1;
     const wob=Math.sin(q*PI)*Math.min(14,d*.18)*Math.sin(q*TAU*1.5);
     x=lerp(lady.from[0],sp[0],e)-dy/n*wob;y=lerp(lady.from[1],sp[1],e)+dx/n*wob;
@@ -1094,18 +1113,15 @@ function goSeason(i,now){
   // forward through the in-between seasons, about 5 s per season step
   tr={from:T,dist,start:now,dur:reduce?1200:clamp(dist*20000,2500,12000)};
 }
+// a die is either in the timer or not: tap to add its time (and bring its season), tap again to take it off
 function tapDie(i){
   const n=performance.now();
-  if(lastTap.i===i&&n-lastTap.t<400){
-    // double-tap: stop, even if the first tap had just paused it
-    stopTimer(n);DICE[i].roll=n;lastTap={i:-1,t:0};return;
-  }
-  lastTap={i,t:n};
-  if(timer&&timer.last===i){togglePause(n);DICE[i].roll=n;return}
+  if(inTimer(i)){removeTime(i,n);DICE[i].roll=n;return}
   goSeason(i,n);
   if(timer)addTime(i,n);else startTimer(i,n);
 }
 document.getElementById('stopbtn').addEventListener('click',()=>stopTimer(performance.now()));
+document.getElementById('pausebtn').addEventListener('click',()=>togglePause(performance.now()));
 btns.forEach((b,i)=>{
   b.addEventListener('click',()=>tapDie(i));
   b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))focusDie=i});b.addEventListener('blur',()=>{focusDie=-1});
@@ -1115,6 +1131,9 @@ btns.forEach((b,i)=>{
 function toScene(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
 const inBell=(x,y)=>{const b=LY.bell;return Math.abs(x-b.x)<34*b.k&&y>b.y-10*b.k&&y<b.y+118*b.k};
 const inPot=(x,y)=>((x-560)/90)**2+((y-462)/66)**2<1;
+const inGlass=(x,y)=>Math.abs(x-HG_X)<28&&y>446&&y<536;
+const nearLady=(x,y)=>lady.mode==='walk'&&lady.vis&&Math.hypot(x-lady.x,y-lady.y)<34;
+const nearBfly=(x,y)=>{const bp=bflyPos(T);return bp&&bp.fly===0&&!bAway&&Math.hypot(x-bp.x,y-(bp.y-8))<34};
 let lastMove=0;
 cv.addEventListener('pointermove',e=>{
   const [cx,cy]=toScene(e),[x,y]=toL(cx,cy),now=performance.now(),dt=Math.max(8,now-lastMove);lastMove=now;
@@ -1124,15 +1143,31 @@ cv.addEventListener('pointermove',e=>{
   if(overPot&&mouse.in)rub=Math.min(3,rub+sp*.3);
   if(overBell&&!wasBell&&mouse.in)chV+=clamp((x-mouse.x)*.08,-.9,.9)||.4;
   mouse.x=x;mouse.y=y;mouse.in=true;
-  cv.style.cursor=overBell||overPot||overDie>=0?'pointer':'default';
+  cv.style.cursor=overBell||overPot||overDie>=0||inGlass(x,y)?'pointer':'default';
 });
-cv.addEventListener('pointerleave',()=>{mouse.in=false;overBell=false;overPot=false;overDie=-1;cv.style.cursor='default'});
+const lift=()=>{mouse.in=false;overBell=false;overPot=false;overDie=-1;cv.style.cursor='default'};
+cv.addEventListener('pointerleave',lift);
+// a finger counts as hovering only while it is on the screen
+cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')lift()});
+cv.addEventListener('pointercancel',lift);
+// a touch that starts on the pot, bell, ladybug or butterfly is for them, not for scrolling the page
+cv.addEventListener('touchstart',e=>{
+  const t=e.touches[0],r=cv.getBoundingClientRect(),cx=(t.clientX-r.left)/r.width*W,cy=(t.clientY-r.top)/r.height*H,[x,y]=toL(cx,cy);
+  if(inPot(x,y)||inBell(cx,cy)||nearLady(x,y)||nearBfly(x,y))e.preventDefault();
+},{passive:false});
 cv.addEventListener('pointerdown',e=>{
-  const [cx,cy]=toScene(e),[x,y]=toL(cx,cy);mouse.x=x;mouse.y=y;
+  const [cx,cy]=toScene(e),[x,y]=toL(cx,cy);
+  if(e.pointerType!=='mouse'){ // touch: the finger becomes the cursor until it lifts
+    if(!mouse.in){smx=x;smy=y}
+    mouse.in=true;overPot=inPot(x,y);overBell=inBell(cx,cy);
+  }
+  mouse.x=x;mouse.y=y;
   const di=dieAt(x,y);
   if(di>=0){tapDie(di);return}
+  if(inGlass(x,y)){if(timer)togglePause(performance.now());return}
   if(inBell(cx,cy)){ring();return}
-  if(lady.mode==='walk'&&lady.vis&&Math.hypot(x-lady.x,y-lady.y)<34){ladyFlee();return}
+  if(nearLady(x,y)){ladyFlee();return}
+  if(nearBfly(x,y)){bAway={t0:performance.now()};return}
   if(inPot(x,y)){
     sqV+=1.3;const now=performance.now();
     for(let i=0;i<3;i++)hearts.push({x:530+i*30+(Math.random()-.5)*10,y:392-i%2*8,t0:now+i*90,ph:Math.random()*6});
@@ -1170,7 +1205,7 @@ function tick(now){
   potTurn+=((overPot?clamp((mouse.x-560)/80,-1,1):0)-potTurn)*(1-Math.exp(-dt*6));
   rub*=Math.exp(-dt*1.6);lg+=(clamp((rub-.5)/.8)-lg)*(1-Math.exp(-dt*6));
   if(mouse.in){
-    if(lady.mode==='walk'&&lady.vis&&Math.hypot(mouse.x-lady.x,mouse.y-lady.y)<30)ladyFlee();
+    if(nearLady(mouse.x,mouse.y))ladyFlee();
     const bp=bflyPos(T);
     if(bp&&bp.fly===0&&!bAway&&Math.hypot(mouse.x-bp.x,mouse.y-(bp.y-8))<28)bAway={t0:now};
   }

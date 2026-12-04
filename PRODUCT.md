@@ -19,7 +19,7 @@ The timer lives inside a small hand-drawn world: four dice on the sill are the p
 Left open in a tab or on a phone propped up beside the person while they work, study or rest; glanced at, not stared at.
 
 ## Capabilities and Constraints
-- Presets: pink 30 sec (spring), green 1 min (summer), orange 5 min (autumn), purple 10 min (winter). Tapping a die starts its timer and changes the season; rolling another die adds its time; tapping the last die again pauses or resumes; double-tapping stops.
+- Presets: pink 30 sec (spring), green 1 min (summer), orange 5 min (autumn), purple 10 min (winter). Tapping a die adds its time (once per die) and brings its season; tapping it again takes its time off; tapping the hourglass pauses or resumes. Touch reacts like hover on phones.
 - The bell can be rung, the pot reacts to hover, rubbing and taps, and the ladybug and butterfly react when approached.
 - Everything is one `index.html` (plain HTML, CSS and canvas JavaScript, no build step), deployed on Vercel.
 - Must work well on phones with touch.
