@@ -619,6 +619,19 @@ try{muted=localStorage.getItem('wisteria-muted')==='1'}catch(e){}
 function ensureAC(){try{
   if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createGain();OUT.connect(AC.destination);ALARM=AC.createGain();ALARM.gain.value=muted?0:1;ALARM.connect(OUT)}
   if(AC.state==='suspended')AC.resume();return true}catch(e){return false}}
+/* Phones only let a page start sound from a gesture's end (touchend, pointerup, click), not from
+   pointerdown, so the context is unlocked there with a silent blip. On iPhone the ring/silent switch
+   mutes page audio unless the session is marked as playback (Safari 17+). */
+let unlocked=false;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlockAudio(){
+  if(!ensureAC())return;
+  if(AC.state!=='running')AC.resume();
+  if(!unlocked){try{const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);unlocked=true}catch(e){}}
+}
+['pointerup','touchend','click','keydown'].forEach(t=>addEventListener(t,unlockAudio,{capture:true,passive:true}));
+// coming back to the tab (or the phone waking up) leaves the context suspended or interrupted
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume()});
 function setMuted(m){
   muted=m;muteBtn.setAttribute('aria-pressed',String(m));
   try{localStorage.setItem('wisteria-muted',m?'1':'0')}catch(e){}
