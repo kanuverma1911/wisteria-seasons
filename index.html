@@ -61,7 +61,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:800/600;touch-action:ma
 /* ---------- timer panel ---------- */
 .panel{grid-area:panel;display:grid;gap:16px;align-content:start}
 .readout{
-  display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;
+  display:grid;grid-template-columns:1fr;align-items:center;gap:4px 16px;
   padding:14px 14px 14px 20px;border-radius:20px;background:var(--surface);border:1px solid var(--line);
 }
 .clock{
@@ -72,36 +72,22 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:800/600;touch-action:ma
 .clock[data-state="done"]{animation:blink .9s ease-in-out 6}
 @keyframes blink{50%{opacity:.35}}
 .status{grid-column:1;margin:0;color:var(--muted);font-size:15px;font-weight:600;min-height:1.5em}
-.stop{
-  grid-column:2;grid-row:1 / span 2;
-  font:600 16px/1 var(--display);color:var(--fg);background:transparent;
-  border:2px solid var(--line);border-radius:999px;min-height:48px;padding:0 20px;cursor:pointer;
-  transition:background-color .2s,border-color .2s,opacity .2s;
+.mute{
+  grid-column:1 / -1;justify-self:start;margin-top:8px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;
+  font:600 15px/1 var(--display);color:var(--fg);background:transparent;
+  border:2px solid var(--line);border-radius:999px;min-height:48px;padding:0 16px 0 12px;cursor:pointer;
+  transition:background-color .2s,border-color .2s;
 }
-.stop:hover:not(:disabled){background:var(--sel);border-color:var(--accent)}
-.stop:disabled{opacity:.45;cursor:default}
-.stop:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-
-.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.season{
-  --sb:#fde1ea;--sl:#e9a3b8;--sa:#f9c6d6;--sd:#b85f7b;
-  display:grid;justify-items:center;align-content:center;gap:2px;min-height:76px;padding:10px 6px 8px;
-  font-family:var(--display);color:var(--ink);text-align:center;
-  background:var(--sb);border:2px solid var(--sl);border-bottom-width:5px;border-radius:18px;cursor:pointer;
-  box-shadow:0 8px 16px -10px rgba(90,61,76,.4);
-  transition:transform .18s cubic-bezier(.2,.8,.2,1),border-bottom-width .18s,background-color .2s,box-shadow .2s;
-}
-.season svg{width:24px;height:24px;flex:none}
-.season .dur{font-weight:600;font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}
-.season .sn{font:700 12px/1.2 var(--body);letter-spacing:.02em;color:var(--sd)}
-@media (hover:hover){.season:hover{transform:translateY(-2px);box-shadow:0 12px 18px -10px rgba(90,61,76,.45)}}
-.season:active{transform:translateY(3px);border-bottom-width:2px;box-shadow:0 4px 8px -6px rgba(90,61,76,.4)}
-.season[aria-pressed="true"]{background:var(--sa);border-color:var(--sd)}
-.season:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.season.sp{--sb:#fde1ea;--sl:#e9a3b8;--sa:#f9c6d6;--sd:#a64d6a}
-.season.su{--sb:#dcf3e5;--sl:#8cc8a3;--sa:#b9e6c9;--sd:#3f7c57}
-.season.au{--sb:#fde3cc;--sl:#e2a06a;--sa:#f9c9a0;--sd:#985224}
-.season.wi{--sb:#e8e6f6;--sl:#a9a3d6;--sa:#d3cef0;--sd:#5c549e}
+.mute[hidden]{display:none}
+.mute svg{width:22px;height:22px;flex:none}
+.mute .off{display:none}
+.mute[aria-pressed="true"] .on{display:none}
+.mute[aria-pressed="true"] .off{display:inline}
+.mute[aria-pressed="true"]{background:var(--sel);border-color:var(--accent)}
+@media (hover:hover){.mute:hover{border-color:var(--accent)}}
+.mute:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.clock[data-state="paused"]{color:var(--muted);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55}}
 
 .hint{grid-area:hint;margin:0;color:var(--muted);font-size:15px;line-height:1.5;max-width:60ch;text-wrap:pretty}
 .hint b{color:var(--fg);font-weight:700}
@@ -115,32 +101,23 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:800/600;touch-action:ma
   }
   .side{grid-area:side;display:flex;flex-direction:column;gap:clamp(16px,2.4vh,28px)}
   .stage{width:min(100%, calc((100svh - 2 * var(--pad)) * 4 / 3));justify-self:end}
-  .presets{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .readout{grid-template-columns:1fr auto}
   .hint{font-size:14px}
 }
 /* short landscape phones: keep the controls, drop the long copy */
 @media (min-width:640px) and (min-aspect-ratio:5/4) and (max-height:520px){
   :root{--pad:12px;--gap:12px}
-  .sub,.hint{display:none}
+  .hint{display:none}
+  .sub{font-size:13px;margin-top:4px}
   h1{font-size:22px}
   .panel{gap:10px}
   .readout{padding:8px 8px 8px 14px;border-radius:16px}
   .clock{font-size:36px}
   .status{font-size:13px}
-  .stop{min-height:44px;padding:0 14px}
-  .season{min-height:58px;padding:6px 4px;gap:0;border-radius:14px}
-  .season svg{width:18px;height:18px}
-  .season .dur{font-size:16px}
-}
-@media (max-width:380px){
-  .presets{gap:8px}
-  .season{min-height:70px;border-radius:15px}
-  .season .dur{font-size:17px}
+  .mute{min-height:44px;padding:0 12px 0 10px}
 }
 @media (prefers-reduced-motion:reduce){
-  .season,.stop,.clock{transition:none}
-  .clock[data-state="done"]{animation:none}
+  .mute,.clock{transition:none}
+  .clock[data-state="done"],.clock[data-state="paused"]{animation:none}
 }
 </style>
 </head>
@@ -154,36 +131,28 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:800/600;touch-action:ma
   <div class="side">
   <header class="top">
     <h1>Wisteria Seasons Loop</h1>
-    <p class="sub">A cozy timer on a window sill. Pick a die to turn the hourglass, and it brings its season to the wisteria.</p>
+    <p class="sub">A cozy timer on a window sill. Tap a die on the sill to turn the hourglass: pink 5 min, green 10 min, orange 30 sec, purple 1 min. Tap it again to pause, double-tap to stop.</p>
   </header>
 
   <section class="panel" aria-label="Timer">
     <div class="readout">
       <p class="clock" id="clock" role="timer" data-state="idle">5:00</p>
       <p class="status" id="tstat" aria-live="polite">Pick a die to start</p>
-      <button type="button" class="stop" id="stopbtn" disabled>Stop</button>
+      <button type="button" class="mute" id="mute" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5c0-6 1.8-10 6-10s6 4 6 10Z" fill="#b0def0" stroke="#7fb4cf"/><path d="M12 6.5V3.5M12 16.5v3"/><path d="M10.6 19.5h2.8v3.2L12 21.8l-1.4.9Z" fill="#f9b8c8" stroke="#e58fa8"/><path class="off" d="M4 4l16 16"/></svg>
+        <span class="on">Mute chime</span><span class="off">Unmute chime</span>
+      </button>
     </div>
-    <div class="presets" role="group" aria-label="Timers">
-      <button type="button" class="season sp" data-i="0" aria-pressed="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#f6b3c8" stroke="#d9849f" stroke-width="1.2"><circle cx="12" cy="6.6" r="3.6"/><circle cx="17.1" cy="10.3" r="3.6"/><circle cx="15.2" cy="16.4" r="3.6"/><circle cx="8.8" cy="16.4" r="3.6"/><circle cx="6.9" cy="10.3" r="3.6"/></g><circle cx="12" cy="12" r="2.8" fill="#ffe08a" stroke="#e6b64f" stroke-width="1.2"/></svg>
-        <span class="dur">5 min</span><span class="sn">Spring</span>
-      </button>
-      <button type="button" class="season su" data-i="1" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#e8b43c" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></g><circle cx="12" cy="12" r="4.8" fill="#ffe58a" stroke="#e8b43c" stroke-width="1.5"/></svg>
-        <span class="dur">10 min</span><span class="sn">Summer</span>
-      </button>
-      <button type="button" class="season au" data-i="2" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5C4 11 9.5 4.5 19.5 4.5 20 13 14 19.5 4.5 19.5Z" fill="#f5b25a" stroke="#d98a3a" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.5 19.5 14 10" stroke="#d98a3a" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <span class="dur">30 sec</span><span class="sn">Autumn</span>
-      </button>
-      <button type="button" class="season wi" data-i="3" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#8e88c8" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></g></svg>
-        <span class="dur">1 min</span><span class="sn">Winter</span>
-      </button>
+    <div class="sr-only" role="group" aria-label="Timers">
+      <button type="button" class="season" data-i="0" aria-pressed="true">Pink die, 5 minutes, spring</button>
+      <button type="button" class="season" data-i="1" aria-pressed="false">Green die, 10 minutes, summer</button>
+      <button type="button" class="season" data-i="2" aria-pressed="false">Orange die, 30 seconds, autumn</button>
+      <button type="button" class="season" data-i="3" aria-pressed="false">Purple die, 1 minute, winter</button>
+      <button type="button" id="stopbtn">Stop timer</button>
     </div>
   </section>
 
-  <p class="hint"><b>Things to try:</b> ring the wind bell, hover over or rub the pot, and see if you can get close to the ladybug or the butterfly. You can also tap the dice on the sill, and double-tap one to stop. When time is up, the bell plays a little tune.</p>
+  <p class="hint"><b>Things to try:</b> ring the wind bell, hover over or rub the pot, and see if you can get close to the ladybug or the butterfly. When time is up, the bell plays a little tune.</p>
   </div>
 </main>
 
@@ -304,9 +273,10 @@ const bez=(P,u)=>{const m=1-u,a=m*m*m,b=3*m*m*u,c=3*m*u*u,d=u*u*u;return[a*P[0][
 const bezA=(P,u)=>{const m=1-u;const dx=3*(m*m*(P[1][0]-P[0][0])+2*m*u*(P[2][0]-P[1][0])+u*u*(P[3][0]-P[2][0]));const dy=3*(m*m*(P[1][1]-P[0][1])+2*m*u*(P[2][1]-P[1][1])+u*u*(P[3][1]-P[2][1]));return Math.atan2(dy,dx)};
 
 // the five petals from the featured cluster that land in set spots
+// two settle on top of dice, one slips down behind them, one rests by the pot and one on its rim
 const PT=[
-  {ts:.322,gx:470,gy:527,s:1},{ts:.33,gx:431,gy:531,s:.85},{ts:.338,gx:503,gy:397,s:1},
-  {ts:.346,gx:402,gy:528,s:.8},{ts:.354,gx:449,gy:535,s:.95}
+  {ts:.322,gx:470,gy:531,s:1},{ts:.33,gx:315,gy:504,s:.75,keep:true},{ts:.338,gx:503,gy:397,s:1},
+  {ts:.346,gx:296,gy:518,s:.8,back:true},{ts:.354,gx:383,gy:503,s:.7,keep:true}
 ];
 
 /* ---------- scene pieces ---------- */
@@ -434,15 +404,16 @@ function butterfly(layer){
     ctx.beginPath();ctx.moveTo(dx+4,0);
     ctx.bezierCurveTo(dx+10,-10*k,dx+8,-22*k,dx-2,-24*k);
     ctx.bezierCurveTo(dx-12,-24*k,dx-14,-8*k,dx-6,0);ctx.closePath();
-    ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=1.7/Math.max(.5,a.sc);ctx.lineJoin='round';ctx.strokeStyle='#c98250';ctx.stroke();
+    ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=1.7/Math.max(.5,a.sc);ctx.lineJoin='round';ctx.strokeStyle='#d97a9b';ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.7)';disc(dx-3,-15*k,2.6*Math.abs(k));ctx.fill();
   };
   const pz=a.fly<.05?push(a.x,a.y):Z;
-  ctx.save();ctx.globalAlpha=a.al;ctx.translate(a.x+pz[0],a.y+pz[1]);ctx.scale(.85*a.sc*dir,.85*a.sc);ctx.rotate(head);
-  wing(sy*.92,2.5,'#eba868');
+  ctx.save();ctx.globalAlpha=a.al;ctx.translate(a.x+pz[0],a.y+pz[1]);ctx.scale(.98*a.sc*dir,.98*a.sc);ctx.rotate(head);
+  wing(sy*.92,2.5,'#f4a3bf');
   ctx.fillStyle='#6b4452';ctx.beginPath();ctx.ellipse(0,0,6.5,1.9,0,0,TAU);ctx.fill();disc(6.5,-.3,2.1);ctx.fill();
   ctx.strokeStyle='#6b4452';ctx.lineWidth=1;ctx.lineCap='round';ctx.beginPath();
   ctx.moveTo(7.5,-1.5);ctx.quadraticCurveTo(10,-4,12.5,-6);ctx.moveTo(7,-1.8);ctx.quadraticCurveTo(8.5,-5,10,-7.5);ctx.stroke();
-  wing(sy,0,'#f9c07f');
+  wing(sy,0,'#fbc4d6');
   ctx.restore();
 }
 function outside(){
@@ -475,32 +446,46 @@ function furin(){
   ctx.restore();ctx.restore();
 }
 /* ---------- hourglass timer ---------- */
+const HG_X=432;
 const TIMES=[300000,600000,30000,60000];          // pink 5 min, green 10 min, orange 30 s, purple 1 min
 const SAND=['#f2a9bf','#8fcca3','#f0a868','#ab9fe0'];
 let timer=null,flipAt=-1e9,flipFrom=1,frozen=1,sandCol=SAND[0],doneAt=-1e9,timerTO=null;
-const tstat=document.getElementById('tstat'),clockEl=document.getElementById('clock'),stopBtn=document.getElementById('stopbtn');
+const tstat=document.getElementById('tstat'),clockEl=document.getElementById('clock'),muteBtn=document.getElementById('mute');
 let clockTxt='',clockState='';
+const elapsed=now=>timer?clamp((timer.pausedAt??now)-timer.start,0,timer.dur):0;
 function updateClock(now){
-  // the panel readout mirrors the hourglass: counting down, resting on a preset, or blinking 0:00 when done
+  // the panel readout mirrors the hourglass: counting down, paused, resting on a preset, or blinking 0:00 when done
   const done=!timer&&now-doneAt<6000;
-  const state=timer?'run':done?'done':'idle';
-  const txt=timer?fmt(timer.dur-clamp(now-timer.start,0,timer.dur)):done?'0:00':fmt(TIMES[selDie]);
+  const state=timer?(timer.pausedAt!=null?'paused':'run'):done?'done':'idle';
+  const txt=timer?fmt(timer.dur-elapsed(now)):done?'0:00':fmt(TIMES[selDie]);
   if(txt!==clockTxt){clockEl.textContent=clockTxt=txt}
   if(state!==clockState){
-    clockEl.dataset.state=clockState=state;stopBtn.disabled=!timer;
+    clockEl.dataset.state=clockState=state;
     if(state==='idle'&&!/stopped/.test(tstat.textContent))tstat.textContent='Pick a die to start';
   }
 }
 function shownProg(now){
   if(now-flipAt<700)return flipFrom;
-  return timer?clamp((now-timer.start)/timer.dur):frozen;
+  return timer?elapsed(now)/timer.dur:frozen;
 }
 function startTimer(i,now){
   flipFrom=shownProg(now);flipAt=now;sandCol=SAND[i];
-  timer={i,dur:TIMES[i],start:now+700};
+  timer={i,dur:TIMES[i],start:now+700,pausedAt:null};
   clearTimeout(timerTO);timerTO=setTimeout(finishTimer,TIMES[i]+700);
   ensureAC();
   tstat.textContent='Timer started for '+fmtLong(TIMES[i]);
+}
+// tapping the running die again pauses the sand; tapping it once more lets it run on
+function togglePause(now){
+  if(!timer)return;
+  if(timer.pausedAt==null){
+    if(now<timer.start)return; // still flipping
+    timer.pausedAt=now;clearTimeout(timerTO);tstat.textContent='Paused';
+  }else{
+    timer.start+=now-timer.pausedAt;timer.pausedAt=null;
+    clearTimeout(timerTO);timerTO=setTimeout(finishTimer,timer.dur-(now-timer.start));
+    tstat.textContent='Running again';
+  }
 }
 function stopTimer(now){
   if(!timer)return;
@@ -514,14 +499,16 @@ function finishTimer(){
   melody();sqV+=1.1;
   for(let i=0;i<4;i++)hearts.push({x:520+i*27,y:392-i%2*8,t0:doneAt+i*120,ph:Math.random()*6});
   tstat.textContent='Time is up';
+  muteBtn.hidden=false;
 }
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const fmtLong=ms=>ms>=60000?(ms/60000)+(ms===60000?' minute':' minutes'):(ms/1000)+' seconds';
 function hourglass(now){
-  const cx=134,base=527,H2=21;
+  const cx=HG_X,base=527,H2=21,K=1.3;
   const fp=clamp((now-flipAt)/700),flipping=fp<1;
   const ang=flipping?PI*(fp<.5?2*fp*fp:1-Math.pow(-2*fp+2,2)/2):0,lift=flipping?-9*Math.sin(fp*PI):0;
-  const pd=shownProg(now),running=timer&&!flipping&&pd<1;
+  const pd=shownProg(now),running=timer&&timer.pausedAt==null&&!flipping&&pd<1;
+  ctx.save();ctx.translate(cx,base);ctx.scale(K,K);ctx.translate(-cx,-base);
   ctx.fillStyle='rgba(150,90,50,0.22)';ctx.beginPath();ctx.ellipse(cx,base+1,19,3.6,0,0,TAU);ctx.fill();
   ctx.save();ctx.translate(cx,base-H2-7+lift);ctx.rotate(ang);
   const glass=()=>{ctx.beginPath();ctx.moveTo(-11,-H2);ctx.bezierCurveTo(-12,-H2*.35,-2.4,-4,-1.7,0);ctx.bezierCurveTo(-2.4,4,-12,H2*.35,-11,H2);
@@ -539,11 +526,11 @@ function hourglass(now){
   ctx.lineWidth=1.8;
   rr(-18,-H2-8,36,7,3.5);ctx.fillStyle='#e9b47e';ctx.fill();ctx.stroke();
   rr(-18,H2+1,36,7,3.5);ctx.fill();ctx.stroke();
-  ctx.restore();
+  ctx.restore();ctx.restore();
   // remaining time, painted on the front of the sill
   const done=now-doneAt<6000;
   if(timer||done){
-    const txt=timer?fmt(timer.dur-clamp(now-timer.start,0,timer.dur)):'0:00';
+    const txt=timer?fmt(timer.dur-elapsed(now)):'0:00';
     if(!done||Math.floor((now-doneAt)/450)%2===0){
       ctx.font='700 13px Nunito, system-ui, sans-serif';ctx.textAlign='center';ctx.fillStyle='#7a4e33';ctx.fillText(txt,cx,557);
     }
@@ -553,21 +540,65 @@ function hourglass(now){
 /* ---------- wind bell sounds ---------- */
 let AC=null;
 const PENTA=[1046.5,1174.7,1318.5,1568,1760,2093,2349.3,2637];
-function ensureAC(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return true}catch(e){return false}}
+let OUT=null,muted=false;
+try{muted=localStorage.getItem('wisteria-muted')==='1'}catch(e){}
+function ensureAC(){try{
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createGain();OUT.gain.value=muted?0:1;OUT.connect(AC.destination)}
+  if(AC.state==='suspended')AC.resume();return true}catch(e){return false}}
+function setMuted(m){
+  muted=m;muteBtn.setAttribute('aria-pressed',String(m));
+  try{localStorage.setItem('wisteria-muted',m?'1':'0')}catch(e){}
+  if(OUT){const t=AC.currentTime;OUT.gain.cancelScheduledValues(t);OUT.gain.setValueAtTime(OUT.gain.value,t);OUT.gain.linearRampToValueAtTime(m?0:1,t+.25)}
+}
+muteBtn.addEventListener('click',()=>setMuted(!muted));
+if(muted){muteBtn.hidden=false;muteBtn.setAttribute('aria-pressed','true')}
 function bell(f,t,g){
   [[1,.06],[2.76,.022],[5.4,.01]].forEach(([m,k])=>{
     const o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.value=f*m;
     v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(k*g,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+2.6/Math.pow(m,.35));
-    o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+2.8);
+    o.connect(v);v.connect(OUT);o.start(t);o.stop(t+2.8);
   });
 }
+const notes=[];
+const NOTE_C=[['#f6a0b6','#e07a96'],['#c3b1f0','#8f74c4'],['#a6d8ee','#6ea9c6']];
+// little notes and sparkles that float up from the bell while it rings
+function chimeFx(n,spark){
+  const now=performance.now();
+  for(let i=0;i<n;i++){
+    const side=Math.random()<.5?-1:1;
+    notes.push({x:250+side*(24+Math.random()*10),y:178+Math.random()*24,side,t0:now+i*110,ph:Math.random()*6,
+      kind:spark&&i%2?'spark':Math.random()<.3?'two':'note',c:NOTE_C[Math.floor(Math.random()*3)]});
+  }
+  if(notes.length>40)notes.splice(0,notes.length-40);
+}
+function drawNotes(now){
+  for(let i=notes.length-1;i>=0;i--){
+    const nt=notes[i],p=(now-nt.t0)/1800;if(p<0)continue;if(p>=1){notes.splice(i,1);continue}
+    const x=nt.x+nt.side*22*p+Math.sin(p*5+nt.ph)*5,y=nt.y-62*p,sc=easeOutBack(Math.min(1,p*4))*(reduce?1:1+.06*Math.sin(p*20));
+    ctx.save();ctx.globalAlpha=1-p*p;ctx.translate(x,y);ctx.scale(sc,sc);ctx.rotate(Math.sin(p*6+nt.ph)*.2);
+    ctx.lineCap='round';ctx.lineJoin='round';
+    if(nt.kind==='spark'){
+      const k=5.5;ctx.beginPath();ctx.moveTo(0,-k);ctx.quadraticCurveTo(0,0,k,0);ctx.quadraticCurveTo(0,0,0,k);ctx.quadraticCurveTo(0,0,-k,0);ctx.quadraticCurveTo(0,0,0,-k);ctx.closePath();
+      ctx.fillStyle='#ffe58a';ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle='#e8b43c';ctx.stroke();
+    }else{
+      const [f,l]=nt.c,heads=nt.kind==='two'?[0,9]:[0];
+      ctx.strokeStyle=l;ctx.lineWidth=1.8;ctx.beginPath();
+      heads.forEach(h=>{ctx.moveTo(h+3.6,-1);ctx.lineTo(h+3.6,-14)});
+      if(heads.length>1){ctx.moveTo(3.6,-14);ctx.lineTo(12.6,-15.5)}else{ctx.moveTo(3.6,-14);ctx.quadraticCurveTo(9,-11,7.5,-6)}
+      ctx.stroke();
+      heads.forEach(h=>{ctx.beginPath();ctx.ellipse(h,0,4.3,3.2,-.4,0,TAU);ctx.fillStyle=f;ctx.fill();ctx.lineWidth=1.4;ctx.stroke()});
+    }
+    ctx.restore();
+  }
+}
 function ring(){
-  chV+=(chA>0?-1:1)*3.2;
+  chV+=(chA>0?-1:1)*3.2;chimeFx(2,false);
   if(!ensureAC())return;
   bell(PENTA[Math.floor(Math.random()*6)]*(1+(Math.random()-.5)*.01),AC.currentTime,1);
 }
 // three gentle phrases on a pentatonic scale, the bell swinging with each note
 function melody(){
+  chimeFx(4,true);
   if(!ensureAC())return;
   const t0=AC.currentTime+.05;let idx=2,tt=0;
   for(let r=0;r<3;r++){
@@ -576,7 +607,7 @@ function melody(){
       idx=clamp(idx+[-2,-1,1,2,1][Math.floor(Math.random()*5)],0,7);
       const at=tt+(Math.random()-.5)*.05;
       bell(PENTA[idx],t0+at,.75+Math.random()*.4);
-      setTimeout(()=>{chV+=(Math.random()<.5?-1:1)*1.7},at*1000+50);
+      setTimeout(()=>{chV+=(Math.random()<.5?-1:1)*1.7;if(Math.random()<.45)chimeFx(1,false)},at*1000+50);
       tt+=n===6?1.1:.26+Math.random()*.16;
     }
   }
@@ -587,6 +618,31 @@ function sill(){
   ctx.lineCap='round';ctx.lineWidth=2;ctx.strokeStyle='rgba(190,130,85,.35)';
   [[120,525,240,527],[290,531,380,530],[600,527,690,525]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]);ctx.stroke()});
   ctx.strokeStyle='rgba(150,95,60,.3)';[[130,553,260,554],[470,552,640,553]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]);ctx.stroke()});
+}
+
+/* ---------- winter snow, kept light ---------- */
+// a soft drift between x0 and x1 resting on the line y, about h tall, with a few short drips over the edge
+function drift(x0,x1,y,h,seed,drips){
+  const n=Math.max(6,Math.round((x1-x0)/9));
+  ctx.beginPath();ctx.moveTo(x0,y+1);
+  for(let k=0;k<=n;k++){
+    const u=k/n,x=lerp(x0,x1,u),env=Math.sin(u*PI)**.6;
+    ctx.lineTo(x,y-h*env*(.65+.35*hash(seed+k*3.1)));
+  }
+  ctx.lineTo(x1,y+1);
+  for(let k=n;k>=0;k--){
+    const u=k/n,x=lerp(x0,x1,u),d=drips&&hash(seed+k*7.7)<.18?2.2+hash(seed+k)*2.5:.8;
+    ctx.lineTo(x,y+d*Math.sin(u*PI)**.5);
+  }
+  ctx.closePath();
+}
+function snowFill(a){
+  ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#fdfcff';ctx.fill();
+  ctx.lineWidth=1.3;ctx.lineJoin='round';ctx.strokeStyle='#d9dcf0';ctx.stroke();ctx.restore();
+}
+function sillSnow(){
+  const a=sstep(.25,.9,SW[0]);if(a<.01)return;
+  [[92,240,7],[256,410,11],[412,470,13],[648,712,17]].forEach(([x0,x1,k])=>{drift(x0,x1,518,8,k,true);snowFill(a*.97)});
 }
 
 /* ---------- wisteria ---------- */
@@ -673,6 +729,18 @@ function wisteria(){
     }
     tendril(P,L,fill,line);
   });
+  const sa=sstep(.25,.9,SW[0]);
+  if(sa>.01)S.forEach((s,si)=>{
+    const P=Ps[si];
+    for(let u=.1+hash(si*3)*.05;u<L-.05;u+=.09+hash(si*5+u*40)*.05){
+      const a=bezA(P,u);if(Math.abs(Math.cos(a))<.3)continue; // snow does not stick to steep stretches
+      const q=pushed(bez(P,u)),wd=s.w*lerp(1,.2,Math.pow(u,.85));
+      let nx=-Math.sin(a),ny=Math.cos(a);if(ny>0){nx=-nx;ny=-ny}
+      const r=4.2+hash(si*11+u*70)*3;
+      ctx.save();ctx.translate(q[0]+nx*wd*.45,q[1]+ny*wd*.45);ctx.rotate(Math.atan2(ny,nx)+PI/2);
+      ctx.beginPath();ctx.ellipse(0,0,r*1.45,r*.85,0,PI,TAU);ctx.closePath();snowFill(sa*.95);ctx.restore();
+    }
+  });
   // leaves
   const gold=sstep(.6,.74,T);
   LV.forEach((lv,li)=>{
@@ -712,7 +780,7 @@ function ladybug(){
       lady.x=g.x+Math.cos(g.ang)*lady.la;lady.y=g.y+Math.sin(g.ang)*lady.la;lady.vis=al>.4&&g.g>.5;
       if(al>.01&&g.g>.5){
         const wob=lady.mode==='flee'?Math.sin(NOW*.06)*.25:0,back=lady.mode==='flee'?PI:0;
-        ctx.save();ctx.globalAlpha=al;ctx.translate(lady.x,lady.y);ctx.rotate(g.ang+back+wob);ctx.scale(1.6,1.6);
+        ctx.save();ctx.globalAlpha=al;ctx.translate(lady.x,lady.y);ctx.rotate(g.ang+back+wob);ctx.scale(1.25,1.25);
         ctx.fillStyle=DARK;ctx.beginPath();ctx.arc(5.5,0,3,-PI/2,PI/2);ctx.fill();
         ctx.beginPath();ctx.ellipse(0,0,6,5,0,0,TAU);ctx.fillStyle='#f4727f';ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#c24a5d';ctx.stroke();
         ctx.strokeStyle=DARK;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-5.8,0);ctx.lineTo(5,0);ctx.stroke();
@@ -721,12 +789,32 @@ function ladybug(){
       }
     }
   }
-function fallingPetals(){
+function sillPetals(){
+  const a0=sstep(.3,.9,SW[1]);if(a0<.01)return;
+  for(let i=0;i<5;i++){
+    const t=fract(NOW/9000+hash(i+40)),sh=i%4,pc=petalCol(.35,.25,sh);
+    const x0=268+hash(i+41)*150,y0=380+hash(i+42)*70,gx=[258,297,331,364,402][i]+(hash(i+43)-.5)*6,gy=517+hash(i+44)*3;
+    let x,y,rot,a=1;
+    if(t<.45){const f=t/.45;x=lerp(x0,gx,f)+Math.sin(f*TAU*1.2+i)*12*(1-f);y=lerp(y0,gy,f*f*(2-f));rot=i+f*5}
+    else{x=gx+Math.sin(TAU*1.2+i)*0;y=gy;rot=i+5;a=1-sstep(.8,1,t)}
+    a*=sstep(0,.05,t);
+    if(a>.01)drop(x,y,rot,.62+hash(i+45)*.18,pc[0],pc[1],a*a0);
+  }
+}
+// layer 'back' draws the petals that land behind the dice, before the dice are drawn
+function fallingPetals(layer){
   ROWS.forEach(rw=>{
     const i=rw.k,dur=rw.sp?.1:.075+hash(i+5)*.03,pr=(T-rw.ts)/dur;if(pr<0)return;
-    let gx,gy;
-    if(rw.sp){gx=rw.sp.gx;gy=rw.sp.gy}
-    else{gx=rw.cx+(hash(i+1)-.5)*70-8;gy=(gx>492&&gx<628)?397:521+hash(i+2)*16}
+    let gx,gy,back=false;
+    if(rw.sp){gx=rw.sp.gx;gy=rw.sp.gy;back=!!rw.sp.back}
+    else{
+      gx=rw.cx+(hash(i+1)-.5)*70-8;gy=(gx>492&&gx<628)?397:521+hash(i+2)*16;
+      // around the dice, about half of them come to rest just behind the row
+      if(gx>258&&gx<402&&hash(i+9)<.55){back=true;gy=515+hash(i+2)*5}
+      else if(gx>258&&gx<402)gy=533+hash(i+2)*5;
+      else if(gx>404&&gx<462)gy=536+hash(i+2)*3; // in front of the hourglass
+    }
+    if(back!==(layer==='back'))return;
     let sc=rw.len/16*(rw.sp?rw.sp.s:1);
     const sw=k=>Math.sin(k*TAU*1.5+i*1.3),z=k=>(sw(k)-sw(0))*.9+k*2;
     const f=clamp(pr),pc=petalCol(rw.f,.3,rw.sh);
@@ -734,11 +822,11 @@ function fallingPetals(){
     if(pr>=1){
       x=gx+sw(1)*16*.7*.8;y=gy;rot=rw.rot0+z(1);
       const bt=(T-(rw.ts+dur))/.006;if(bt>0&&bt<1)y-=6*Math.sin(bt*PI);
-      const te=rw.ts+dur+.008,fd=sstep(te,te+.016,T);a=1-fd;sc*=lerp(1,.75,fd);
+      const te=rw.ts+dur+(rw.sp&&rw.sp.keep?.03:.008),fd=sstep(te,te+.016,T);a=1-fd;sc*=lerp(1,.75,fd);
     }
     if(a>.01&&sc>.05)drop(x,y,rot,sc,pc[0],pc[1],a);
   });
-  AFTER.forEach(fn=>fn());
+  if(layer!=='back')AFTER.forEach(fn=>fn());
 }
 function zzz(){
   const k=SW[0]*(1-potHv);if(k<.02)return;
@@ -796,6 +884,7 @@ function pot(){
   ctx.lineWidth=3.2;ctx.strokeStyle=POT_L;body();ctx.stroke();
   ctx.strokeStyle='rgba(255,243,230,0.9)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-66,-84);ctx.quadraticCurveTo(-80,-60,-72,-38);ctx.stroke();
   rr(-68+j(17),-120+j(18),136+j(19),24+j(20),12);ctx.fillStyle='#fbd2b4';ctx.fill();ctx.lineWidth=3.2;ctx.strokeStyle=POT_L;ctx.stroke();
+  const sa=sstep(.25,.9,SW[0]);if(sa>.01){drift(-64,64,-117,11,41,true);snowFill(sa*.97)}
   face();
   ctx.restore();
 }
@@ -811,10 +900,10 @@ function drawHearts(now){
 
 /* ---------- season dice on the sill ---------- */
 const DICE=[
-  {t:.3,x:352,y:527,r:-.06,c:['#fde3ea','#fff1f5','#f4c4d3','#d98aa3'],m:'flower'},
-  {t:.55,x:386,y:529,r:.05,c:['#dff3e6','#f1fbf5','#bfe3cb','#7fb894'],m:'sun'},
-  {t:.8,x:420,y:526,r:-.03,c:['#fde5cf','#fff3e6','#f3c69d','#d8925a'],m:'leaf'},
-  {t:0,x:454,y:528,r:.07,c:['#e9e7f7','#f7f6fd','#cfcbee','#9a93cf'],m:'snow'}
+  {t:.3,x:278,y:527,r:-.06,c:['#fde3ea','#fff1f5','#f4c4d3','#d98aa3'],m:'flower'},
+  {t:.55,x:312,y:529,r:.05,c:['#dff3e6','#f1fbf5','#bfe3cb','#7fb894'],m:'sun'},
+  {t:.8,x:346,y:526,r:-.03,c:['#fde5cf','#fff3e6','#f3c69d','#d8925a'],m:'leaf'},
+  {t:0,x:380,y:528,r:.07,c:['#e9e7f7','#f7f6fd','#cfcbee','#9a93cf'],m:'snow'}
 ];
 let selDie=0,overDie=-1,focusDie=-1;
 function motif(m,s){
@@ -852,6 +941,11 @@ function dice(now){
     motif(d.m,s*.82);
     ctx.save();ctx.translate(dz*.5,-h-dz*.4);ctx.scale(1,.38);ctx.globalAlpha=.85;motif(d.m,s*.6);ctx.restore();
     ctx.save();ctx.translate(h+dz*.5,-dz*.4);ctx.transform(.35,-.8*.35,0,1,0,0);ctx.globalAlpha=.75;motif(d.m,s*.6);ctx.restore();
+    if((i===0||i===2)&&SW[1]>.01){
+      const pc=petalCol(.3,.2,i?2:0);
+      ctx.save();ctx.translate(dz*.5+(i?-2:2),-h-dz*.45);ctx.scale(1,.55);
+      drop(0,0,i?2.1:-1,.5,pc[0],pc[1],sstep(.3,.9,SW[1]));ctx.restore();
+    }
     if(focusDie===i){ctx.setLineDash([3,3]);ctx.lineWidth=2;ctx.strokeStyle='#8f74c4';rr(-h-5,-h-dz-5,s+dz+10,s+dz+10,8);ctx.stroke();ctx.setLineDash([])}
     ctx.restore();
     if(i===selDie&&ra>=1){
@@ -862,14 +956,14 @@ function dice(now){
     }
   });
 }
-const dieAt=(x,y)=>DICE.findIndex(d=>Math.abs(x-(d.x+3))<15&&y>d.y-30&&y<d.y+4);
+const dieAt=(x,y)=>DICE.findIndex(d=>Math.abs(x-(d.x+3))<17&&y>d.y-40&&y<d.y+12);
 
 /* ---------- draw ---------- */
 function draw(now){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   wind=SW[0]*.25+SW[1]+SW[2]*.8+SW[3]*1.5;
-  wall();frame();outside();frameLip();furin();sill();
-  ROWS=[];AFTER=[];wisteria();ladybug();hourglass(now);pot();dice(now);fallingPetals();zzz();butterfly('in');drawHearts(now);
+  wall();frame();outside();frameLip();furin();sill();sillSnow();
+  ROWS=[];AFTER=[];wisteria();ladybug();sillPetals();fallingPetals('back');hourglass(now);pot();dice(now);fallingPetals();zzz();butterfly('in');drawHearts(now);drawNotes(now);
   if(!grain)grain=makeGrain();
   ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.5;ctx.fillStyle=grain;ctx.fillRect(0,0,W,H);ctx.restore();
 }
@@ -886,9 +980,19 @@ function goSeason(i,now){
   // forward through the in-between seasons, about 5 s per season step
   tr={from:T,dist,start:now,dur:reduce?1200:clamp(dist*20000,2500,12000)};
 }
+function tapDie(i){
+  const n=performance.now();
+  if(lastTap.i===i&&n-lastTap.t<400){
+    // double-tap: stop, even if the first tap had just paused it
+    stopTimer(n);DICE[i].roll=n;lastTap={i:-1,t:0};return;
+  }
+  lastTap={i,t:n};
+  if(timer&&timer.i===i){togglePause(n);DICE[i].roll=n;return}
+  goSeason(i,n);startTimer(i,n);
+}
 document.getElementById('stopbtn').addEventListener('click',()=>stopTimer(performance.now()));
 btns.forEach((b,i)=>{
-  b.addEventListener('click',()=>{const n=performance.now();goSeason(i,n);startTimer(i,n)});
+  b.addEventListener('click',()=>tapDie(i));
   b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))focusDie=i});b.addEventListener('blur',()=>{focusDie=-1});
 });
 
@@ -911,11 +1015,7 @@ cv.addEventListener('pointerleave',()=>{mouse.in=false;overBell=false;overPot=fa
 cv.addEventListener('pointerdown',e=>{
   const [x,y]=toScene(e);mouse.x=x;mouse.y=y;
   const di=dieAt(x,y);
-  if(di>=0){
-    const n=performance.now();
-    if(lastTap.i===di&&n-lastTap.t<400){stopTimer(n);DICE[di].roll=n;lastTap={i:-1,t:0};return}
-    lastTap={i:di,t:n};goSeason(di,n);startTimer(di,n);return;
-  }
+  if(di>=0){tapDie(di);return}
   if(inBell(x,y)){ring();return}
   if(inPot(x,y)){
     sqV+=1.3;const now=performance.now();
