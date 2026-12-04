@@ -155,7 +155,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:800/600;touch-action:ma
       <p class="status" id="tstat" aria-live="polite">Pick a die to start</p>
       <button type="button" class="mute" id="mute" aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5c0-6 1.8-10 6-10s6 4 6 10Z" fill="#b0def0" stroke="#7fb4cf"/><path d="M12 6.5V3.5M12 16.5v3"/><path d="M10.6 19.5h2.8v3.2L12 21.8l-1.4.9Z" fill="#f9b8c8" stroke="#e58fa8"/><path class="off" d="M4 4l16 16"/></svg>
-        <span class="on">Mute chime</span><span class="off">Unmute chime</span>
+        <span class="on">Mute alarm</span><span class="off">Unmute alarm</span>
       </button>
     </div>
     <div class="sr-only" role="group" aria-label="Timers">
@@ -613,23 +613,24 @@ function hourglass(now){
 /* ---------- wind bell sounds ---------- */
 let AC=null;
 const PENTA=[1046.5,1174.7,1318.5,1568,1760,2093,2349.3,2637];
-let OUT=null,muted=false;
+// the alarm tune plays through its own gain (ALARM), so muting it never silences a bell you ring yourself
+let OUT=null,ALARM=null,muted=false;
 try{muted=localStorage.getItem('wisteria-muted')==='1'}catch(e){}
 function ensureAC(){try{
-  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createGain();OUT.gain.value=muted?0:1;OUT.connect(AC.destination)}
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createGain();OUT.connect(AC.destination);ALARM=AC.createGain();ALARM.gain.value=muted?0:1;ALARM.connect(OUT)}
   if(AC.state==='suspended')AC.resume();return true}catch(e){return false}}
 function setMuted(m){
   muted=m;muteBtn.setAttribute('aria-pressed',String(m));
   try{localStorage.setItem('wisteria-muted',m?'1':'0')}catch(e){}
-  if(OUT){const t=AC.currentTime;OUT.gain.cancelScheduledValues(t);OUT.gain.setValueAtTime(OUT.gain.value,t);OUT.gain.linearRampToValueAtTime(m?0:1,t+.25)}
+  if(ALARM){const t=AC.currentTime;ALARM.gain.cancelScheduledValues(t);ALARM.gain.setValueAtTime(ALARM.gain.value,t);ALARM.gain.linearRampToValueAtTime(m?0:1,t+.25)}
 }
 muteBtn.addEventListener('click',()=>setMuted(!muted));
 if(muted){muteBtn.hidden=false;muteBtn.setAttribute('aria-pressed','true')}
-function bell(f,t,g){
+function bell(f,t,g,bus){
   [[1,.06],[2.76,.022],[5.4,.01]].forEach(([m,k])=>{
     const o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.value=f*m;
     v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(k*g,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+2.6/Math.pow(m,.35));
-    o.connect(v);v.connect(OUT);o.start(t);o.stop(t+2.8);
+    o.connect(v);v.connect(bus||OUT);o.start(t);o.stop(t+2.8);
   });
 }
 const notes=[];
@@ -675,11 +676,11 @@ function melody(){
   if(!ensureAC())return;
   const t0=AC.currentTime+.05;let idx=2,tt=0;
   for(let r=0;r<3;r++){
-    bell(523.25,t0+tt,.55);
+    bell(523.25,t0+tt,.55,ALARM);
     for(let n=0;n<7;n++){
       idx=clamp(idx+[-2,-1,1,2,1][Math.floor(Math.random()*5)],0,7);
       const at=tt+(Math.random()-.5)*.05;
-      bell(PENTA[idx],t0+at,.75+Math.random()*.4);
+      bell(PENTA[idx],t0+at,.75+Math.random()*.4,ALARM);
       setTimeout(()=>{chV+=(Math.random()<.5?-1:1)*1.7;if(Math.random()<.45)chimeFx(1,false)},at*1000+50);
       tt+=n===6?1.1:.26+Math.random()*.16;
     }
